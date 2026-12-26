@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Pembelajaran &amp; Kuis — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Edukasi</p>
+    <h1>Pembelajaran &amp; Kuis</h1>
+    <p class="page-lead">Catat progres materi dan hasil kuis Anda. Fitur ini tersedia di semua mode keselamatan dan tidak memerlukan akses jaringan.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" id="progress-add-btn">
+      <svg class="icon"><use href="#icon-plus"></use></svg>
+      Tambah Progres
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <svg class="icon"><use href="#icon-info"></use></svg>
+  <p>Skor kuis dihitung oleh server dari jumlah jawaban benar dibagi total soal. Ambang kelulusan adalah <strong id="learning-pass-info">70</strong> dari 100.</p>
+</div>
+
+<section aria-labelledby="learning-levels-title">
+  <div class="section-heading">
+    <div>
+      <h2 class="section-title" id="learning-levels-title">Jalur Belajar</h2>
+      <p class="section-subtitle">Ringkasan progres materi untuk setiap level berdasarkan data tersimpan</p>
+    </div>
+  </div>
+  <div class="level-grid">
+    <article class="level-card" data-level-card="1">
+      <span class="level-number">01</span>
+      <h3>Dasar Jaringan &amp; Alamat IP</h3>
+      <p class="text-muted">Konsep jaringan lokal, alamat IP, dan alamat MAC.</p>
+      <div class="level-progress"><div class="level-bar"><span id="level-bar-1" style="width:0%"></span></div><span class="level-stat" id="level-stat-1">Memuat&hellip;</span></div>
+    </article>
+    <article class="level-card" data-level-card="2">
+      <span class="level-number">02</span>
+      <h3>Subnetting &amp; Topologi</h3>
+      <p class="text-muted">CIDR, subnet privat, gateway, dan pemetaan topologi.</p>
+      <div class="level-progress"><div class="level-bar"><span id="level-bar-2" style="width:0%"></span></div><span class="level-stat" id="level-stat-2">Memuat&hellip;</span></div>
+    </article>
+    <article class="level-card" data-level-card="3">
+      <span class="level-number">03</span>
+      <h3>Wi-Fi &amp; Keamanan Nirkabel</h3>
+      <p class="text-muted">WPA2/WPA3, risiko jaringan nirkabel, dan praktik aman.</p>
+      <div class="level-progress"><div class="level-bar"><span id="level-bar-3" style="width:0%"></span></div><span class="level-stat" id="level-stat-3">Memuat&hellip;</span></div>
+    </article>
+    <article class="level-card" data-level-card="4">
+      <span class="level-number">04</span>
+      <h3>Ancaman &amp; Pertahanan</h3>
+      <p class="text-muted">Evil Twin, MITM, portal palsu, dan cara mendeteksinya.</p>
+      <div class="level-progress"><div class="level-bar"><span id="level-bar-4" style="width:0%"></span></div><span class="level-stat" id="level-stat-4">Memuat&hellip;</span></div>
+    </article>
+    <article class="level-card" data-level-card="5">
+      <span class="level-number">05</span>
+      <h3>Etika, Privasi &amp; Pelaporan</h3>
+      <p class="text-muted">Batas hukum, izin, privasi, dan penyusunan laporan.</p>
+      <div class="level-progress"><div class="level-bar"><span id="level-bar-5" style="width:0%"></span></div><span class="level-stat" id="level-stat-5">Memuat&hellip;</span></div>
+    </article>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="learning-path-title" style="margin-bottom:16px;">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="learning-path-title">Rekomendasi Jalur Belajar (Tahap 8)</h2>
+      <p class="panel-subtitle">Direkomendasikan berdasarkan progres, hasil kuis, dan audit internal terbaru</p>
+    </div>
+    <span class="badge badge-info" id="learning-path-summary">Memuat…</span>
+  </header>
+  <div class="panel-body">
+    <p class="text-small text-muted" id="learning-path-note">Memuat rekomendasi…</p>
+    <div id="learning-path-list" class="event-mini-list"></div>
+  </div>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Bagian pembelajaran">
+  <button type="button" class="tab-btn is-active" id="tab-progress" role="tab" aria-selected="true" aria-controls="panel-progress" data-learning-tab="progress">
+    <svg class="icon"><use href="#icon-book"></use></svg>
+    Progres Materi
+  </button>
+  <button type="button" class="tab-btn" id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" data-learning-tab="quiz">
+    <svg class="icon"><use href="#icon-check"></use></svg>
+    Hasil Kuis
+  </button>
+</div>
+
+<section id="panel-progress" role="tabpanel" aria-labelledby="tab-progress">
+  <div class="panel" aria-labelledby="progress-table-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="progress-table-title">Progres Materi</h2>
+        <p class="panel-subtitle">Satu catatan per kunci materi; menyimpan ulang akan memperbarui status</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="progress-refresh-btn">
+        <svg class="icon"><use href="#icon-refresh"></use></svg>
+        Muat Ulang
+      </button>
+    </header>
+    <div class="filters" role="search" aria-label="Filter progres materi">
+      <div class="filter-field">
+        <label for="progress-filter-level">Level</label>
+        <select id="progress-filter-level">
+          <option value="">Semua level</option>
+          <option value="1">Level 1</option>
+          <option value="2">Level 2</option>
+          <option value="3">Level 3</option>
+          <option value="4">Level 4</option>
+          <option value="5">Level 5</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="progress-filter-status">Status</label>
+        <select id="progress-filter-status">
+          <option value="">Semua status</option>
+          <option value="in_progress">Sedang berjalan</option>
+          <option value="completed">Selesai</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="progress-filter-reset">Reset Filter</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" aria-describedby="progress-table-title">
+        <thead>
+          <tr>
+            <th scope="col">Kunci Materi</th>
+            <th scope="col">Level</th>
+            <th scope="col">Status</th>
+            <th scope="col">Selesai Pada</th>
+            <th scope="col">Diperbarui</th>
+            <th scope="col" class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="progress-table-body"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="progress-empty" hidden>
+      <div class="empty-icon"><svg class="icon"><use href="#icon-book"></use></svg></div>
+      <h3>Belum ada progres materi</h3>
+      <p id="progress-empty-text">Mulai catat materi pertama yang sedang Anda pelajari atau yang sudah selesai.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="progress-empty-add">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        Tambah Progres
+      </button>
+    </div>
+    <footer class="pagination" id="progress-pagination" hidden>
+      <span class="pagination-info" id="progress-page-info">Menampilkan 0 materi</span>
+      <div class="pagination-controls">
+        <button type="button" class="btn btn-ghost btn-sm" id="progress-prev">
+          <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+          Sebelumnya
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="progress-next">
+          Berikutnya
+          <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <div class="panel-grid panel-grid-2">
+    <section class="panel chart-panel" aria-labelledby="quiz-chart-title">
+      <header class="panel-header">
+        <div>
+          <h2 class="panel-title" id="quiz-chart-title">Perkembangan Skor Kuis</h2>
+          <p class="panel-subtitle">Skor percobaan terbaru dibanding ambang kelulusan</p>
+        </div>
+        <span class="badge badge-info" id="quiz-pass-badge">Lulus &ge; 70</span>
+      </header>
+      <div class="panel-body">
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="chart-quiz" aria-label="Grafik garis perkembangan skor kuis" role="img"></canvas>
+          <div class="chart-empty" id="chart-quiz-empty" hidden>
+            <svg class="icon"><use href="#icon-activity"></use></svg>
+            <p>Belum ada hasil kuis untuk digambarkan.</p>
+          </div>
+        </div>
+        <p class="chart-note" id="quiz-chart-note">Menunggu data hasil kuis&hellip;</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="quiz-form-title">
+      <header class="panel-header">
+        <div>
+          <h2 class="panel-title" id="quiz-form-title">Catat Hasil Kuis</h2>
+          <p class="panel-subtitle">Skor dan status lulus akan dihitung otomatis oleh server</p>
+        </div>
+      </header>
+      <div class="panel-body">
+        <div class="alert alert-danger" id="quiz-form-error" role="alert" hidden></div>
+        <form id="quiz-form" class="form-grid" novalidate>
+          <div class="form-field" data-field-wrap="quiz_key">
+            <label for="quiz-key">Kunci Kuis</label>
+            <input id="quiz-key" name="quiz_key" type="text" placeholder="quiz-level-1" autocomplete="off" spellcheck="false" maxlength="64" required>
+            <p class="field-hint">Slug huruf kecil, angka, tanda hubung, atau garis bawah.</p>
+            <p class="field-error" data-quiz-error="quiz_key" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="lesson_key">
+            <label for="quiz-lesson-key">Kunci Materi <span class="label-optional">(opsional)</span></label>
+            <input id="quiz-lesson-key" name="lesson_key" type="text" placeholder="level-1-ip" autocomplete="off" spellcheck="false" maxlength="64">
+            <p class="field-error" data-quiz-error="lesson_key" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="level">
+            <label for="quiz-level">Level</label>
+            <select id="quiz-level" name="level">
+              <option value="1">Level 1</option>
+              <option value="2">Level 2</option>
+              <option value="3">Level 3</option>
+              <option value="4">Level 4</option>
+              <option value="5">Level 5</option>
+            </select>
+            <p class="field-error" data-quiz-error="level" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="correct_count">
+            <label for="quiz-correct">Jawaban Benar</label>
+            <input id="quiz-correct" name="correct_count" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0">
+            <p class="field-error" data-quiz-error="correct_count" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="total_count">
+            <label for="quiz-total">Total Soal</label>
+            <input id="quiz-total" name="total_count" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="10">
+            <p class="field-error" data-quiz-error="total_count" role="alert"></p>
+          </div>
+          <div class="form-field form-field-align-end">
+            <button type="submit" class="btn btn-primary" id="quiz-submit">
+              <svg class="icon"><use href="#icon-check"></use></svg>
+              Simpan Hasil Kuis
+            </button>
+          </div>
+        </form>
+        <p class="field-hint">Total soal maksimal 100. Jawaban benar tidak boleh melebihi total soal.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="panel" aria-labelledby="quiz-table-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="quiz-table-title">Riwayat Hasil Kuis</h2>
+        <p class="panel-subtitle">Menampilkan hasil kuis terbaru lebih dahulu</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="quiz-refresh-btn">
+        <svg class="icon"><use href="#icon-refresh"></use></svg>
+        Muat Ulang
+      </button>
+    </header>
+    <div class="filters" role="search" aria-label="Filter hasil kuis">
+      <div class="filter-field">
+        <label for="quiz-filter-level">Level</label>
+        <select id="quiz-filter-level">
+          <option value="">Semua level</option>
+          <option value="1">Level 1</option>
+          <option value="2">Level 2</option>
+          <option value="3">Level 3</option>
+          <option value="4">Level 4</option>
+          <option value="5">Level 5</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="quiz-filter-reset">Reset Filter</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" aria-describedby="quiz-table-title">
+        <thead>
+          <tr>
+            <th scope="col">Waktu</th>
+            <th scope="col">Kunci Kuis</th>
+            <th scope="col">Materi</th>
+            <th scope="col">Level</th>
+            <th scope="col">Benar / Total</th>
+            <th scope="col">Skor</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="quiz-table-body"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="quiz-empty" hidden>
+      <div class="empty-icon"><svg class="icon"><use href="#icon-check"></use></svg></div>
+      <h3>Belum ada hasil kuis</h3>
+      <p id="quiz-empty-text">Gunakan formulir &ldquo;Catat Hasil Kuis&rdquo; untuk menyimpan percobaan kuis pertama Anda.</p>
+    </div>
+    <footer class="pagination" id="quiz-pagination" hidden>
+      <span class="pagination-info" id="quiz-page-info">Menampilkan 0 hasil kuis</span>
+      <div class="pagination-controls">
+        <button type="button" class="btn btn-ghost btn-sm" id="quiz-prev">
+          <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+          Sebelumnya
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="quiz-next">
+          Berikutnya
+          <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<dialog class="dialog" id="progress-dialog" aria-labelledby="progress-form-title">
+  <form class="dialog-card" id="progress-form" novalidate>
+    <header class="dialog-header">
+      <div>
+        <p class="eyebrow">Pembelajaran</p>
+        <h2 id="progress-form-title">Tambah Progres Materi</h2>
+        <p class="dialog-subtitle">Kunci materi berupa slug huruf kecil, angka, tanda hubung, atau garis bawah (2&ndash;64 karakter).</p>
+      </div>
+      <button type="button" class="icon-btn" data-progress-close aria-label="Tutup formulir">
+        <svg class="icon"><use href="#icon-x"></use></svg>
+      </button>
+    </header>
+    <div class="dialog-body">
+      <div class="alert alert-danger" id="progress-form-error" role="alert" hidden></div>
+      <div class="form-grid">
+        <div class="form-field full" data-field-wrap="lesson_key">
+          <label for="progress-lesson-key">Kunci Materi</label>
+          <input id="progress-lesson-key" name="lesson_key" type="text" placeholder="level-1-ip" autocomplete="off" spellcheck="false" maxlength="64">
+          <p class="field-hint" id="progress-key-hint">Contoh: level-1-ip-address, level-2-subnetting.</p>
+          <p class="field-error" data-progress-error="lesson_key" role="alert"></p>
+        </div>
+        <div class="form-field" data-field-wrap="level">
+          <label for="progress-level">Level</label>
+          <select id="progress-level" name="level">
+            <option value="1">Level 1</option>
+            <option value="2">Level 2</option>
+            <option value="3">Level 3</option>
+            <option value="4">Level 4</option>
+            <option value="5">Level 5</option>
+          </select>
+          <p class="field-error" data-progress-error="level" role="alert"></p>
+        </div>
+        <div class="form-field" data-field-wrap="status">
+          <label for="progress-status">Status</label>
+          <select id="progress-status" name="status">
+            <option value="in_progress">Sedang berjalan</option>
+            <option value="completed">Selesai</option>
+          </select>
+          <p class="field-error" data-progress-error="status" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" class="btn btn-ghost" data-progress-close>Batal</button>
+      <button type="submit" class="btn btn-primary" id="progress-submit">Simpan Progres</button>
+    </footer>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/learning.js') }}" defer></script>
+{% endblock %}

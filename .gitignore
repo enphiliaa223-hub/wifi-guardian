@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Lingkungan virtual lokal
+.venv/
+venv/
+.env
+
+# Database dan berkas runtime lokal
+data/**
+!data/.gitkeep
+!data/uploads/
+!data/uploads/.gitkeep
+!data/reports/
+!data/reports/.gitkeep
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# Berkas sementara
+*.tmp
+*.swp
+.DS_Store

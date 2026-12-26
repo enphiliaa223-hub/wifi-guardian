@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Pusat Kendali</p>
+    <h1>Dashboard Keamanan</h1>
+    <p class="page-lead">Pantau mode keselamatan, peristiwa, cakupan jaringan, dan progres belajar dari satu layar lokal.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-ghost" data-open-mode-dialog>
+      <svg class="icon"><use href="#icon-shield"></use></svg>
+      Ubah Mode
+    </button>
+    <a class="btn btn-primary" href="{{ url_for('web.network') }}">
+      <svg class="icon"><use href="#icon-network"></use></svg>
+      Topologi Jaringan
+    </a>
+  </div>
+</div>
+
+<section class="mode-banner" id="mode-banner" aria-live="polite">
+  <div class="mode-banner-icon">
+    <svg class="icon"><use href="#icon-shield"></use></svg>
+  </div>
+  <div class="mode-banner-content">
+    <p class="eyebrow">Mode Keselamatan Aktif</p>
+    <h2 id="mode-banner-title"><span class="skeleton skeleton-text">Memuat mode</span></h2>
+    <p id="mode-banner-summary" class="text-muted">Mengambil status izin dari server lokal&hellip;</p>
+    <div class="chip-row" id="mode-banner-chips"></div>
+  </div>
+  <div class="mode-banner-actions">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('web.settings') }}">Kelola Mode</a>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Statistik utama">
+  <article class="stat-card stat-cyan">
+    <div class="stat-card-top">
+      <span class="stat-icon"><svg class="icon"><use href="#icon-bell"></use></svg></span>
+      <span class="stat-label">Peristiwa Keamanan</span>
+    </div>
+    <p class="stat-value" id="stat-events-total"><span class="skeleton skeleton-text">000</span></p>
+    <p class="stat-sub" id="stat-events-sub">Memuat jumlah peristiwa&hellip;</p>
+  </article>
+
+  <article class="stat-card stat-emerald">
+    <div class="stat-card-top">
+      <span class="stat-icon"><svg class="icon"><use href="#icon-devices"></use></svg></span>
+      <span class="stat-label">Perangkat Terdaftar</span>
+    </div>
+    <p class="stat-value" id="stat-devices-total"><span class="skeleton skeleton-text">000</span></p>
+    <p class="stat-sub" id="stat-devices-sub">Memuat inventaris&hellip;</p>
+  </article>
+
+  <article class="stat-card stat-violet">
+    <div class="stat-card-top">
+      <span class="stat-icon"><svg class="icon"><use href="#icon-book"></use></svg></span>
+      <span class="stat-label">Progres Belajar</span>
+    </div>
+    <p class="stat-value" id="stat-learning-value"><span class="skeleton skeleton-text">0 / 0</span></p>
+    <p class="stat-sub" id="stat-learning-sub">Memuat progres materi&hellip;</p>
+  </article>
+
+  <article class="stat-card stat-amber">
+    <div class="stat-card-top">
+      <span class="stat-icon"><svg class="icon"><use href="#icon-file"></use></svg></span>
+      <span class="stat-label">Laporan Tersimpan</span>
+    </div>
+    <p class="stat-value" id="stat-reports-total"><span class="skeleton skeleton-text">000</span></p>
+    <p class="stat-sub" id="stat-reports-sub">Memuat metadata laporan&hellip;</p>
+  </article>
+</section>
+
+<div class="panel-grid panel-grid-2">
+  <section class="panel chart-panel" aria-labelledby="severity-chart-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="severity-chart-title">Komposisi Peristiwa</h2>
+        <p class="panel-subtitle">Distribusi tingkat keparahan berdasarkan data peristiwa terbaru</p>
+      </div>
+      <a class="link-inline" href="{{ url_for('web.events') }}">Lihat peristiwa <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+    </header>
+    <div class="panel-body">
+      <div class="chart-wrap chart-wrap-sm">
+        <canvas id="chart-severity" aria-label="Grafik donat komposisi tingkat keparahan peristiwa" role="img"></canvas>
+        <div class="chart-empty" id="chart-severity-empty" hidden>
+          <svg class="icon"><use href="#icon-bell"></use></svg>
+          <p>Belum ada peristiwa untuk ditampilkan.</p>
+        </div>
+      </div>
+      <p class="chart-note" id="chart-severity-note">Menunggu data&hellip;</p>
+    </div>
+  </section>
+
+  <section class="panel chart-panel" aria-labelledby="activity-chart-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="activity-chart-title">Aktivitas 7 Hari Terakhir</h2>
+        <p class="panel-subtitle">Jumlah peristiwa yang tercatat per hari (waktu lokal)</p>
+      </div>
+      <span class="badge badge-info" id="activity-total-badge">&mdash;</span>
+    </header>
+    <div class="panel-body">
+      <div class="chart-wrap chart-wrap-sm">
+        <canvas id="chart-activity" aria-label="Grafik batang aktivitas peristiwa tujuh hari terakhir" role="img"></canvas>
+        <div class="chart-empty" id="chart-activity-empty" hidden>
+          <svg class="icon"><use href="#icon-activity"></use></svg>
+          <p>Belum ada aktivitas peristiwa dalam 7 hari terakhir.</p>
+        </div>
+      </div>
+      <p class="chart-note">Berdasarkan hingga 200 peristiwa terbaru yang dikembalikan API lokal.</p>
+    </div>
+  </section>
+</div>
+
+<div class="panel-grid panel-grid-dashboard">
+  <section class="panel" aria-labelledby="dashboard-topology-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="dashboard-topology-title">Topologi Jaringan</h2>
+        <p class="panel-subtitle">Gambaran hubungan perangkat dari inventaris aktual (Mode B)</p>
+      </div>
+      <a class="link-inline" href="{{ url_for('web.network') }}">Buka topologi <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+    </header>
+    <div class="panel-body">
+      <div id="dashboard-topology-body">
+        <div class="topology-stage topology-stage-compact">
+          <div class="loading-block"><span class="skeleton skeleton-text">Memuat topologi&hellip;</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="security-status-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="security-status-title">Status Keamanan</h2>
+        <p class="panel-subtitle">Pemeriksaan langsung dari API backend lokal</p>
+      </div>
+      <span class="badge badge-neutral" id="security-overall-badge">Memuat</span>
+    </header>
+    <div class="panel-body">
+      <ul class="check-list" id="security-checks">
+        <li class="check-item" data-check="loopback"><span class="check-dot"></span><div><strong>Server loopback</strong><span>Memeriksa&hellip;</span></div></li>
+        <li class="check-item" data-check="mode"><span class="check-dot"></span><div><strong>Mode keselamatan</strong><span>Memeriksa&hellip;</span></div></li>
+        <li class="check-item" data-check="scope"><span class="check-dot"></span><div><strong>Cakupan subnet</strong><span>Memeriksa&hellip;</span></div></li>
+        <li class="check-item" data-check="csrf"><span class="check-dot"></span><div><strong>Sesi &amp; token CSRF</strong><span>Memeriksa&hellip;</span></div></li>
+        <li class="check-item" data-check="monitoring"><span class="check-dot"></span><div><strong>Pemantauan pasif</strong><span>Memeriksa&hellip;</span></div></li>
+      </ul>
+      <div class="permission-list" id="dashboard-permissions" aria-label="Izin mode aktif"></div>
+      <div class="alert alert-info alert-compact">
+        <svg class="icon"><use href="#icon-info"></use></svg>
+        <p>Inspeksi/monitoring Tahap 5 bersifat pasif (baca konfigurasi lokal &amp; neighbor table). Tidak ada pemindaian aktif, packet capture, ARP spoofing, atau deauth.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="network-summary-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="network-summary-title">Ringkasan Inspeksi Jaringan</h2>
+      <p class="panel-subtitle">Data pasif lokal: IP/subnet, gateway, DNS, koneksi, dan Wi-Fi</p>
+    </div>
+    <a class="link-inline" href="{{ url_for('web.network') }}">Buka inspeksi <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+  </header>
+  <div class="panel-body">
+    <div class="detail-list" id="dashboard-network-summary">
+      <div><span class="detail-label">Status koneksi</span><span class="detail-value" id="dash-net-connection">Memuat…</span></div>
+      <div><span class="detail-label">Gateway default</span><span class="detail-value" id="dash-net-gateway">Memuat…</span></div>
+      <div><span class="detail-label">DNS</span><span class="detail-value" id="dash-net-dns">Memuat…</span></div>
+      <div><span class="detail-label">Subnet lokal</span><span class="detail-value" id="dash-net-subnet">Memuat…</span></div>
+      <div><span class="detail-label">Adaptor Wi-Fi</span><span class="detail-value" id="dash-net-wifi">Memuat…</span></div>
+      <div><span class="detail-label">Snapshot monitoring</span><span class="detail-value" id="dash-net-snapshot">Memuat…</span></div>
+    </div>
+    <p class="text-small text-muted" id="dash-net-note" style="margin-top:10px;">DNS di luar subnet lokal tidak otomatis berbahaya; perubahan DNS yang tidak dikenali tetap perlu diperiksa.</p>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="audit-summary-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="audit-summary-title">Ringkasan Audit Keamanan</h2>
+      <p class="panel-subtitle">Skor internal transparan (bukan sertifikasi keamanan)</p>
+    </div>
+    <a class="link-inline" href="{{ url_for('web.reports') }}">Buka laporan <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+  </header>
+  <div class="panel-body">
+    <div class="detail-list">
+      <div><span class="detail-label">Skor audit terbaru</span><span class="detail-value" id="dash-audit-score">Memuat…</span></div>
+      <div><span class="detail-label">Temuan (warn/fail)</span><span class="detail-value" id="dash-audit-findings">Memuat…</span></div>
+      <div><span class="detail-label">Waktu audit</span><span class="detail-value" id="dash-audit-time">Memuat…</span></div>
+    </div>
+    <h3 class="detail-section-title">Rekomendasi Utama</h3>
+    <div id="dash-audit-recs" class="event-mini-list"><div class="loading-block"><span class="skeleton skeleton-text">Memuat rekomendasi…</span></div></div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="recent-events-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="recent-events-title">Peristiwa Terbaru</h2>
+      <p class="panel-subtitle">Lima catatan terakhir dari riwayat keamanan lokal</p>
+    </div>
+    <a class="link-inline" href="{{ url_for('web.events') }}">Semua peristiwa <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+  </header>
+  <div class="panel-body panel-body-flush">
+    <div id="dashboard-events" class="event-mini-list">
+      <div class="loading-block"><span class="skeleton skeleton-text">Memuat peristiwa terbaru&hellip;</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/topology.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

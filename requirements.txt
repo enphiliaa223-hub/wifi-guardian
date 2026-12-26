@@ -1,0 +1,9 @@
+# WiFi Guardian — dependensi Python
+# Chart.js 4.1.1 disertakan secara lokal di app/static/vendor/chart.js/
+# dan tidak dipasang melalui pip.
+
+Flask>=3.1
+scapy>=2.6
+cryptography>=44
+WeasyPrint>=62
+pytest>=8

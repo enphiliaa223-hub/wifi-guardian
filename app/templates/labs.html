@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Laboratorium Serangan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Simulasi Edukatif (Data Sintetis)</p>
+    <h1>Laboratorium Kesadaran Serangan</h1>
+    <p class="page-lead">Pahami pola serangan jaringan secara aman melalui simulasi visual. Tidak ada access point nyata, tidak ada penyadapan paket, tidak ada kredensial nyata.</p>
+  </div>
+  <div class="page-actions">
+    <span class="badge badge-warning">Mode C — Simulasi Terisolasi</span>
+  </div>
+</div>
+
+<div id="labs-locked" class="locked-inline" hidden>
+  <svg class="icon"><use href="#icon-lock"></use></svg>
+  <div>
+    <strong>Laboratorium serangan memerlukan Mode C</strong>
+    <p class="text-small text-muted" id="labs-locked-message">Mode aktif saat ini tidak mengizinkan lab simulasi interaktif. Beralih ke Mode C untuk membuka simulasi sintetis.</p>
+    <button type="button" class="btn btn-primary btn-sm" data-open-mode-dialog data-preselect-mode="C">Beralih ke Mode C</button>
+  </div>
+</div>
+
+<div id="labs-content" hidden>
+  <section class="panel" aria-labelledby="evil-twin-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="evil-twin-title">1. Simulasi Evil Twin</h2>
+        <p class="panel-subtitle">Bandingkan Wi-Fi asli vs hotspot tiruan (SSID sama, keamanan berbeda)</p>
+      </div>
+      <span class="badge badge-danger">Sintetis</span>
+    </header>
+    <div class="panel-body">
+      <div class="panel-grid panel-grid-2">
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title">Wi-Fi Asli</h3><p class="panel-subtitle" id="et-legit-status">—</p></div></div>
+          <div class="panel-body"><div class="detail-list" id="et-legit"></div></div>
+        </div>
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title">Hotspot Tiruan (Evil Twin)</h3><p class="panel-subtitle" id="et-evil-status">—</p></div></div>
+          <div class="panel-body"><div class="detail-list" id="et-evil"></div></div>
+        </div>
+      </div>
+      <h3 class="detail-section-title">Indikator Keamanan</h3>
+      <div id="et-indicators" class="event-mini-list"></div>
+      <h3 class="detail-section-title">Alur Kejadian</h3>
+      <div id="et-timeline" class="event-mini-list"></div>
+      <h3 class="detail-section-title">Simulasi Keputusan Pengguna</h3>
+      <div id="et-decisions"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="mitm-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="mitm-title">2. Simulasi Man-in-the-Middle (MITM)</h2>
+        <p class="panel-subtitle">Visualisasi alur Client → Attacker → Router/Server dan perbedaan HTTP vs HTTPS</p>
+      </div>
+      <span class="badge badge-danger">Sintetis</span>
+    </header>
+    <div class="panel-body">
+      <div id="mitm-diagram" class="event-mini-list"></div>
+      <div class="panel-grid panel-grid-2" style="margin-top:12px;">
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title">HTTP (Plaintext)</h3><p class="panel-subtitle">Terlihat oleh penyadap</p></div><span class="badge badge-danger">Tidak terenkripsi</span></div>
+          <div class="panel-body">
+            <p class="text-small text-muted">Data asli (contoh dummy):</p>
+            <pre class="detail-pre" id="mitm-http-plain"></pre>
+            <p class="text-small text-muted">Yang terlihat penyadap:</p>
+            <pre class="detail-pre" id="mitm-http-seen"></pre>
+            <p class="text-small" id="mitm-http-risk"></p>
+          </div>
+        </div>
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title">HTTPS (TLS)</h3><p class="panel-subtitle">Terenkripsi saat transit</p></div><span class="badge badge-success">Terenkripsi</span></div>
+          <div class="panel-body">
+            <p class="text-small text-muted">Data asli (contoh dummy):</p>
+            <pre class="detail-pre" id="mitm-https-plain"></pre>
+            <p class="text-small text-muted">Yang terlihat penyadap:</p>
+            <pre class="detail-pre" id="mitm-https-seen"></pre>
+            <p class="text-small" id="mitm-https-risk"></p>
+          </div>
+        </div>
+      </div>
+      <h3 class="detail-section-title">Langkah TLS (Sederhana)</h3>
+      <div id="mitm-tls" class="event-mini-list"></div>
+      <h3 class="detail-section-title">Yang Dicek pada Sertifikat</h3>
+      <div id="mitm-cert" class="event-mini-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="fake-login-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="fake-login-title">3. Kesadaran Portal Login Palsu</h2>
+        <p class="panel-subtitle">Latihan mengenali captive portal fiktif. <strong>Jangan masukkan kredensial asli.</strong></p>
+      </div>
+      <span class="badge badge-warning">Fiktif</span>
+    </header>
+    <div class="panel-body">
+      <div class="alert alert-danger alert-compact">
+        <svg class="icon"><use href="#icon-alert"></use></svg>
+        <p id="fake-login-warning">SIMULASI EDUKASI: input dummy tidak dikirim ke server dan tidak disimpan. Jangan masukkan password/OTP/data nyata.</p>
+      </div>
+      <div class="panel-grid panel-grid-2">
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title" id="fake-portal-name">Portal Fiktif</h3><p class="panel-subtitle" id="fake-portal-url">—</p></div></div>
+          <div class="panel-body">
+            <form id="fake-login-form" class="stack-form" novalidate>
+              <div id="fake-login-fields"></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Uji Tombol (Dummy)</button>
+                <button type="button" class="btn btn-ghost" id="fake-login-reset">Reset</button>
+              </div>
+            </form>
+            <p class="text-small text-muted" id="fake-login-result" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="panel" style="box-shadow:none;">
+          <div class="panel-header"><div><h3 class="panel-title">Ciri Phishing / Portal Palsu</h3></div></div>
+          <div class="panel-body"><div id="fake-login-signs" class="event-mini-list"></div></div>
+        </div>
+      </div>
+      <h3 class="detail-section-title">Tindakan Aman</h3>
+      <div id="fake-login-safe" class="event-mini-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="public-wifi-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="public-wifi-title">4. Laboratorium Wi-Fi Publik</h2>
+        <p class="panel-subtitle">Risiko hotspot tidak tepercaya dan langkah perlindungan</p>
+      </div>
+      <span class="badge badge-info">Edukasi</span>
+    </header>
+    <div class="panel-body">
+      <div id="public-wifi-scenarios" class="stats-grid"></div>
+      <h3 class="detail-section-title">HTTP vs HTTPS</h3>
+      <div class="detail-list">
+        <div><span class="detail-label">HTTP</span><span class="detail-value" id="pw-http">—</span></div>
+        <div><span class="detail-label">HTTPS</span><span class="detail-value" id="pw-https">—</span></div>
+      </div>
+      <h3 class="detail-section-title">Catatan VPN</h3>
+      <div id="pw-vpn" class="event-mini-list"></div>
+      <h3 class="detail-section-title">Checklist Perlindungan</h3>
+      <div id="pw-checklist" class="event-mini-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="quiz-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="quiz-title">5. Kuis Keamanan</h2>
+        <p class="panel-subtitle">Pertanyaan interaktif dengan penilaian otomatis dan penjelasan jawaban</p>
+      </div>
+      <span class="badge badge-success">Interaktif</span>
+    </header>
+    <div class="panel-body">
+      <p class="text-small text-muted" id="quiz-meta">Memuat kuis…</p>
+      <form id="quiz-form" novalidate>
+        <div id="quiz-questions" class="event-mini-list"></div>
+        <div class="form-actions" style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Nilai Jawaban</button>
+          <button type="button" class="btn btn-ghost" id="quiz-reset">Reset</button>
+        </div>
+      </form>
+      <div id="quiz-result" class="alert alert-info alert-compact" style="margin-top:12px;" hidden>
+        <svg class="icon"><use href="#icon-check"></use></svg>
+        <p id="quiz-result-text"></p>
+      </div>
+      <div id="quiz-details" class="event-mini-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/labs.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Laporan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Keamanan</p>
+    <h1>Laporan Keamanan</h1>
+    <p class="page-lead">Buat dan unduh laporan audit keamanan internal (HTML/PDF). Laporan berisi skor transparan, temuan, dan rekomendasi aman. Ini bukan sertifikasi keamanan.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-ghost" id="reports-refresh-btn">
+      <svg class="icon"><use href="#icon-refresh"></use></svg>
+      Muat Ulang
+    </button>
+    <button type="button" class="btn btn-primary" id="reports-generate-pdf">
+      <svg class="icon"><use href="#icon-file"></use></svg>
+      Buat Laporan PDF
+    </button>
+    <button type="button" class="btn btn-ghost" id="reports-generate-html">
+      <svg class="icon"><use href="#icon-file"></use></svg>
+      Buat HTML
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <svg class="icon"><use href="#icon-info"></use></svg>
+  <p>Laporan dibuat dari audit internal lokal (tanpa pemindaian jaringan eksternal). Penghapusan/generasi laporan memerlukan Mode B. Hasil audit bersifat informatif, bukan jaminan keamanan penuh.</p>
+</div>
+
+<section class="stats-grid stats-grid-compact" aria-label="Ringkasan laporan">
+  <article class="stat-card stat-cyan stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-file"></use></svg></span><span class="stat-label">Total Laporan</span></div>
+    <p class="stat-value" id="report-stat-total">0</p>
+    <p class="stat-sub">Metadata tersimpan</p>
+  </article>
+  <article class="stat-card stat-blue stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-file"></use></svg></span><span class="stat-label">Format HTML</span></div>
+    <p class="stat-value" id="report-stat-html">0</p>
+    <p class="stat-sub">Laporan siap cetak web</p>
+  </article>
+  <article class="stat-card stat-violet stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-file"></use></svg></span><span class="stat-label">Format PDF</span></div>
+    <p class="stat-value" id="report-stat-pdf">0</p>
+    <p class="stat-sub">Laporan dokumen portabel</p>
+  </article>
+  <article class="stat-card stat-emerald stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-clock"></use></svg></span><span class="stat-label">Terakhir Dibuat</span></div>
+    <p class="stat-value stat-value-text" id="report-stat-latest">Belum ada</p>
+    <p class="stat-sub" id="report-stat-latest-sub">Waktu pembuatan laporan terbaru</p>
+  </article>
+</section>
+
+<section class="panel" aria-labelledby="reports-table-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="reports-table-title">Daftar Laporan</h2>
+      <p class="panel-subtitle" id="reports-total-label">Memuat metadata laporan&hellip;</p>
+    </div>
+    <span class="badge badge-neutral" id="reports-delete-eligibility">Memeriksa izin&hellip;</span>
+  </header>
+
+  <div class="table-wrap" id="reports-table-wrap">
+    <table class="data-table" aria-describedby="reports-table-title">
+      <thead>
+        <tr>
+          <th scope="col">Judul</th>
+          <th scope="col">Jenis</th>
+          <th scope="col">Format</th>
+          <th scope="col">Status</th>
+          <th scope="col">Skor</th>
+          <th scope="col">Nama Berkas</th>
+          <th scope="col">Dibuat</th>
+          <th scope="col" class="th-actions">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="reports-table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" id="reports-empty" hidden>
+    <div class="empty-icon"><svg class="icon"><use href="#icon-file"></use></svg></div>
+    <h3>Belum ada laporan tersimpan</h3>
+    <p id="reports-empty-text">Metadata laporan yang dibuat oleh layanan internal akan muncul di sini. Pembuatan laporan dari antarmuka hadir pada Tahap 8.</p>
+  </div>
+
+  <footer class="pagination" id="reports-pagination" hidden>
+    <span class="pagination-info" id="reports-page-info">Menampilkan 0 laporan</span>
+    <div class="pagination-controls">
+      <button type="button" class="btn btn-ghost btn-sm" id="reports-prev">
+        <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+        Sebelumnya
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="reports-next">
+        Berikutnya
+        <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+      </button>
+    </div>
+  </footer>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+{% endblock %}

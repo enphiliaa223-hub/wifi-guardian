@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Sistem</p>
+    <h1>Pengaturan &amp; Mode Keselamatan</h1>
+    <p class="page-lead">Periksa mode aktif, izin yang berlaku, cakupan jaringan, dan status keamanan aplikasi lokal.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" data-open-mode-dialog>
+      <svg class="icon"><use href="#icon-shield"></use></svg>
+      Ubah Mode
+    </button>
+  </div>
+</div>
+
+<section class="mode-banner" id="settings-mode-banner" aria-live="polite">
+  <div class="mode-banner-icon">
+    <svg class="icon"><use href="#icon-shield"></use></svg>
+  </div>
+  <div class="mode-banner-content">
+    <p class="eyebrow">Mode Keselamatan Aktif</p>
+    <h2 id="settings-mode-title"><span class="skeleton skeleton-text">Memuat mode</span></h2>
+    <p id="settings-mode-summary" class="text-muted">Mengambil status izin dari server lokal&hellip;</p>
+    <div class="chip-row" id="settings-mode-chips"></div>
+  </div>
+  <div class="mode-banner-actions">
+    <span class="text-small text-muted" id="settings-mode-confirmed">Belum dikonfirmasi</span>
+  </div>
+</section>
+
+<section aria-labelledby="settings-mode-cards-title">
+  <div class="section-heading">
+    <div>
+      <h2 class="section-title" id="settings-mode-cards-title">Pilih Mode Keselamatan</h2>
+      <p class="section-subtitle">Beralih ke atau dari Mode B akan mereset otorisasi subnet dan status pemantauan</p>
+    </div>
+  </div>
+  <div class="mode-card-grid">
+    {% for mode in modes_meta %}
+    <article class="mode-card mode-theme-{{ mode.code }}" data-mode-card="{{ mode.code }}">
+      <div class="mode-card-head">
+        <span class="mode-code">Mode {{ mode.code }}</span>
+        <span class="mode-current-tag" data-mode-current-tag="{{ mode.code }}" hidden>Sedang Aktif</span>
+      </div>
+      <h3>{{ mode.title }}</h3>
+      <p class="text-muted">{{ mode.summary }}</p>
+      <dl class="mode-meta">
+        <div>
+          <dt>Akses jaringan</dt>
+          <dd>{{ mode.network_access }}</dd>
+        </div>
+        <div>
+          <dt>Konfirmasi</dt>
+          <dd>{% if mode.requires_confirmation %}Frasa <code>{{ mode.confirmation_phrase }}</code>{% else %}Tidak diperlukan{% endif %}</dd>
+        </div>
+      </dl>
+      <button type="button" class="btn btn-ghost mode-select-btn" data-open-mode-dialog data-preselect-mode="{{ mode.code }}" data-mode-select="{{ mode.code }}">
+        Pilih Mode {{ mode.code }}
+      </button>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="panel-grid panel-grid-2">
+  <section class="panel" aria-labelledby="permissions-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="permissions-title">Izin Mode Aktif</h2>
+        <p class="panel-subtitle">Dihitung langsung oleh SafetyGuard di backend</p>
+      </div>
+      <span class="badge badge-neutral" id="settings-mode-badge">Memuat</span>
+    </header>
+    <div class="panel-body">
+      <ul class="permission-detail-list" id="settings-permissions">
+        <li data-permission="can_inspect_network"><span class="perm-icon"></span><div><strong>Inspeksi jaringan</strong><span>Membaca inventaris perangkat dan cakupan jaringan lokal.</span></div><span class="badge badge-neutral">Memuat</span></li>
+        <li data-permission="can_run_monitoring"><span class="perm-icon"></span><div><strong>Pemantauan jaringan</strong><span>Pemantauan perangkat dan konfigurasi jaringan secara berkala.</span></div><span class="badge badge-neutral">Memuat</span></li>
+        <li data-permission="can_open_isolated_lab"><span class="perm-icon"></span><div><strong>Lab simulasi terisolasi</strong><span>Eksperimen keamanan dengan data sintetis pada Mode C.</span></div><span class="badge badge-neutral">Memuat</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="settings-scope-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="settings-scope-title">Cakupan Jaringan</h2>
+        <p class="panel-subtitle">Ringkasan otorisasi subnet dari pengaturan backend</p>
+      </div>
+      <a class="link-inline" href="{{ url_for('web.network') }}">Atur cakupan <svg class="icon"><use href="#icon-arrow-right"></use></svg></a>
+    </header>
+    <div class="panel-body">
+      <dl class="info-list">
+        <div><dt>Subnet terotorisasi</dt><dd><code id="settings-scope-subnet">Memuat&hellip;</code></dd></div>
+        <div><dt>Waktu otorisasi</dt><dd id="settings-scope-authorized">Memuat&hellip;</dd></div>
+        <div><dt>Status cakupan</dt><dd id="settings-scope-active">Memuat&hellip;</dd></div>
+        <div><dt>Pemantauan otomatis</dt><dd id="settings-monitoring">Memuat&hellip;</dd></div>
+        <div><dt>Konfirmasi mode terakhir</dt><dd id="settings-mode-confirmed-at">Memuat&hellip;</dd></div>
+        <div><dt>Konfirmasi discovery</dt><dd id="settings-discovery-confirmed">Memuat&hellip;</dd></div>
+      </dl>
+      <div class="alert alert-info alert-compact">
+        <svg class="icon"><use href="#icon-info"></use></svg>
+        <p>Pemantauan otomatis dan pemindaian aktif belum dijalankan pada Tahap 4. Semua nilai di atas dibaca dari database SQLite lokal.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="security-runtime-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="security-runtime-title">Keamanan Aplikasi</h2>
+      <p class="panel-subtitle">Status runtime yang dilaporkan backend dan browser lokal</p>
+    </div>
+    <span class="badge badge-neutral" id="security-runtime-badge">Memuat</span>
+  </header>
+  <div class="panel-body">
+    <dl class="info-grid" id="settings-security-grid">
+      <div><dt>Nama aplikasi</dt><dd id="sec-app-name">Memuat&hellip;</dd></div>
+      <div><dt>Versi</dt><dd id="sec-app-version">Memuat&hellip;</dd></div>
+      <div><dt>Status backend</dt><dd id="sec-backend">Memuat&hellip;</dd></div>
+      <div><dt>Status database</dt><dd id="sec-database">Memuat&hellip;</dd></div>
+      <div><dt>Alamat yang dibuka</dt><dd><code id="sec-location">Memuat&hellip;</code></dd></div>
+      <div><dt>Host loopback</dt><dd id="sec-loopback">Memuat&hellip;</dd></div>
+      <div><dt>Nama cookie sesi</dt><dd><code id="sec-cookie-name">Memuat&hellip;</code></dd></div>
+      <div><dt>Token CSRF sesi</dt><dd id="sec-csrf">Memuat&hellip;</dd></div>
+      <div><dt>Kebijakan konten (CSP)</dt><dd>Aktif &mdash; skrip hanya dari origin lokal</dd></div>
+      <div><dt>Header keamanan</dt><dd>Aktif &mdash; nosniff, X-Frame-Options DENY, Referrer-Policy</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="fixed-boundaries-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="fixed-boundaries-title">Batas Keselamatan Tetap</h2>
+      <p class="panel-subtitle">Tidak berubah pada mode mana pun</p>
+    </div>
+    <span class="badge badge-info"><svg class="icon"><use href="#icon-lock"></use></svg>Selalu aktif</span>
+  </header>
+  <div class="panel-body">
+    <ul class="policy-list policy-list-2col">
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa credential harvesting</strong><span>Tidak ada penangkapan nama pengguna, kata sandi, atau token.</span></div></li>
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa intersepsi lalu lintas nyata</strong><span>Tidak ada packet capture atau penyadapan sesi pengguna.</span></div></li>
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa rogue access point</strong><span>Tidak membuat pemancar Wi-Fi palsu.</span></div></li>
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa deauthentication</strong><span>Tidak mengirim frame untuk memutus klien dari jaringan.</span></div></li>
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa login atau ubah router</strong><span>Tidak mengakses panel admin atau mengubah konfigurasi router.</span></div></li>
+      <li><span class="policy-icon"><svg class="icon"><use href="#icon-check"></use></svg></span><div><strong>Tanpa operasi privileged otomatis</strong><span>Tidak memanggil sudo atau mengubah konfigurasi sistem.</span></div></li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
+{% endblock %}

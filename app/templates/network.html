@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}Topologi &amp; Cakupan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Jaringan</p>
+    <h1>Topologi &amp; Cakupan Jaringan</h1>
+    <p class="page-lead">Inspeksi pasif konfigurasi lokal, inventaris perangkat dari neighbor table, dan otorisasi subnet rumah privat. Tidak ada pemindaian aktif, packet capture, atau perubahan konfigurasi jaringan.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-ghost" id="network-refresh-btn">
+      <svg class="icon"><use href="#icon-refresh"></use></svg>
+      Muat Ulang
+    </button>
+    <button type="button" class="btn btn-primary" id="network-monitor-btn">
+      <svg class="icon"><use href="#icon-activity"></use></svg>
+      Refresh Monitoring Pasif
+    </button>
+  </div>
+</div>
+
+<section class="stats-grid stats-grid-compact" aria-label="Ringkasan jaringan">
+  <article class="stat-card stat-cyan stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-shield"></use></svg></span><span class="stat-label">Status Cakupan</span></div>
+    <p class="stat-value stat-value-text" id="network-stat-scope">Memuat</p>
+    <p class="stat-sub" id="network-stat-scope-sub">Memeriksa otorisasi subnet</p>
+  </article>
+  <article class="stat-card stat-emerald stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-wifi"></use></svg></span><span class="stat-label">Koneksi</span></div>
+    <p class="stat-value stat-value-text" id="network-stat-connection">Memuat</p>
+    <p class="stat-sub" id="network-stat-connection-sub">Status antarmuka/gateway</p>
+  </article>
+  <article class="stat-card stat-violet stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-network"></use></svg></span><span class="stat-label">Gateway Default</span></div>
+    <p class="stat-value stat-value-text" id="network-stat-gateway">Memuat</p>
+    <p class="stat-sub" id="network-stat-gateway-sub">Rute default lokal</p>
+  </article>
+  <article class="stat-card stat-amber stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-devices"></use></svg></span><span class="stat-label">Perangkat Terlihat</span></div>
+    <p class="stat-value" id="network-stat-devices">0</p>
+    <p class="stat-sub" id="network-stat-devices-sub">Inventaris Mode B</p>
+  </article>
+</section>
+
+<div class="panel-grid panel-grid-2">
+  <section class="panel" aria-labelledby="inspection-panel-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="inspection-panel-title">Inspeksi Jaringan Lokal (Pasif)</h2>
+        <p class="panel-subtitle">IP, subnet, gateway, DNS, dan antarmuka yang terbaca dari sistem lokal</p>
+      </div>
+      <span class="badge badge-info" id="inspection-badge">Memuat</span>
+    </header>
+    <div class="panel-body">
+      <div class="alert alert-info alert-compact">
+        <svg class="icon"><use href="#icon-info"></use></svg>
+        <p>Inspeksi ini hanya membaca data lokal. DNS di luar subnet lokal <strong>tidak otomatis berbahaya</strong> (bisa DNS publik) dan ditampilkan sebagai informasi.</p>
+      </div>
+      <div class="detail-list" id="inspection-summary" aria-label="Ringkasan inspeksi">
+        <div><span class="detail-label">Subnet terotorisasi</span><span class="detail-value" id="network-stat-subnet">—</span></div>
+        <div><span class="detail-label">Gateway default</span><span class="detail-value" id="inspection-gateway">Memuat…</span></div>
+        <div><span class="detail-label">Server DNS</span><span class="detail-value" id="inspection-dns">Memuat…</span></div>
+        <div><span class="detail-label">Status koneksi</span><span class="detail-value" id="inspection-connection">Memuat…</span></div>
+        <div><span class="detail-label">Adaptor Wi-Fi</span><span class="detail-value" id="inspection-wifi">Memuat…</span></div>
+        <div><span class="detail-label">Waktu inspeksi</span><span class="detail-value" id="inspection-captured-at">—</span></div>
+      </div>
+      <p class="field-error" id="inspection-error" role="alert"></p>
+
+      <h3 class="detail-section-title">Antarmuka Jaringan</h3>
+      <div class="table-wrap">
+        <table class="data-table data-table-compact">
+          <thead>
+            <tr>
+              <th>Antarmuka</th>
+              <th>Status</th>
+              <th>IP / Subnet</th>
+              <th>MAC</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="interfaces-table-body">
+            <tr><td colspan="5" class="table-empty">Memuat antarmuka…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="detail-section-title">Server DNS</h3>
+      <div id="dns-list" class="event-mini-list">
+        <div class="loading-block"><span class="skeleton skeleton-text">Memuat DNS…</span></div>
+      </div>
+
+      <div class="alert alert-info alert-compact" id="wifi-note" hidden>
+        <svg class="icon"><use href="#icon-wifi"></use></svg>
+        <p id="wifi-note-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="monitor-panel-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="monitor-panel-title">Monitoring Pasif &amp; Cakupan</h2>
+        <p class="panel-subtitle">Refresh pasif membaca neighbor table lokal dan mencatat perubahan</p>
+      </div>
+      <span class="badge badge-neutral" id="scope-status-badge">Memuat</span>
+    </header>
+    <div class="panel-body">
+      <div class="scope-current">
+        <div>
+          <span class="scope-label">Subnet terotorisasi saat ini</span>
+          <code class="scope-value" id="scope-subnet-value">Memuat&hellip;</code>
+        </div>
+        <div class="scope-meta">
+          <span class="scope-label">Waktu otorisasi</span>
+          <span id="scope-authorized-at" class="text-small text-muted">Memuat&hellip;</span>
+        </div>
+      </div>
+
+      <div class="detail-list" aria-label="Status monitoring">
+        <div><span class="detail-label">Monitoring</span><span class="detail-value" id="monitor-enabled">Memuat…</span></div>
+        <div><span class="detail-label">Snapshot terakhir</span><span class="detail-value" id="monitor-last-snapshot">—</span></div>
+        <div><span class="detail-label">Kandidat perangkat (pasif)</span><span class="detail-value" id="monitor-candidates">—</span></div>
+        <div><span class="detail-label">Perubahan terakhir</span><span class="detail-value" id="monitor-last-changes">—</span></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="network-monitor-btn-secondary">
+          <svg class="icon"><use href="#icon-activity"></use></svg>
+          Jalankan Refresh Pasif
+        </button>
+        <button type="button" class="btn btn-danger-ghost" id="scope-revoke">
+          <svg class="icon"><use href="#icon-trash"></use></svg>
+          Cabut Otorisasi
+        </button>
+      </div>
+      <p class="field-error" id="monitor-error" role="alert"></p>
+
+      <div class="locked-inline" id="scope-locked-note" hidden>
+        <svg class="icon"><use href="#icon-lock"></use></svg>
+        <div>
+          <strong>Inspeksi/monitoring hanya tersedia pada Mode B</strong>
+          <p class="text-small text-muted" id="scope-locked-message">Beralihlah ke Mode B untuk inspeksi dan monitoring pasif jaringan rumah yang diotorisasi.</p>
+          <button type="button" class="btn btn-primary btn-sm" data-open-mode-dialog data-preselect-mode="B">Beralih ke Mode B</button>
+        </div>
+      </div>
+
+      <form id="scope-form" class="scope-form" novalidate hidden>
+        <div class="form-field">
+          <label for="scope-subnet-input">Subnet rumah privat (format CIDR)</label>
+          <input id="scope-subnet-input" name="subnet" type="text" placeholder="192.168.1.0/24" autocomplete="off" spellcheck="false" maxlength="43">
+          <p class="field-hint">Hanya rentang privat RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) dengan maksimal 256 host. Otorisasi hanya mencatat cakupan; tidak ada pemindaian aktif.</p>
+          <p class="field-error" id="scope-subnet-error" role="alert"></p>
+        </div>
+        <label class="checkbox-field" for="scope-confirm-checkbox">
+          <input id="scope-confirm-checkbox" name="confirm" type="checkbox">
+          <span>
+            <strong>Saya mengonfirmasi subnet ini adalah jaringan rumah saya sendiri</strong>
+            <small>Monitoring pasif akan membaca neighbor table lokal dan membandingkan perubahan. Tidak ada packet capture/ARP spoofing.</small>
+          </span>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="scope-submit">
+            <svg class="icon"><use href="#icon-shield"></use></svg>
+            Otorisasi Subnet
+          </button>
+        </div>
+        <p class="field-error" id="scope-error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div class="panel-grid panel-grid-2">
+  <section class="panel" aria-labelledby="neighbors-panel-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="neighbors-panel-title">Kandidat Perangkat dari Neighbor Table (Pasif)</h2>
+        <p class="panel-subtitle">Hanya perangkat dalam cakupan lokal yang diotorisasi/privat yang ditampilkan</p>
+      </div>
+      <span class="badge badge-info" id="neighbors-badge">—</span>
+    </header>
+    <div class="panel-body panel-body-flush">
+      <div class="table-wrap">
+        <table class="data-table data-table-compact">
+          <thead>
+            <tr>
+              <th>IP</th>
+              <th>MAC</th>
+              <th>Antarmuka</th>
+              <th>Status Neighbor</th>
+              <th>Peran</th>
+            </tr>
+          </thead>
+          <tbody id="neighbors-table-body">
+            <tr><td colspan="5" class="table-empty">Belum ada data. Jalankan refresh monitoring pasif pada Mode B.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="edu-panel-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="edu-panel-title">Penjelasan Edukatif</h2>
+        <p class="panel-subtitle">Arti setiap informasi jaringan yang ditampilkan</p>
+      </div>
+      <span class="badge badge-success">Edukasi</span>
+    </header>
+    <div class="panel-body">
+      <div id="network-edu-list" class="event-mini-list">
+        <div class="loading-block"><span class="skeleton skeleton-text">Memuat penjelasan…</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="network-topology-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="network-topology-title">Peta Topologi Perangkat</h2>
+      <p class="panel-subtitle">Dibangun dari data inventaris aktual (hasil sinkronisasi pasif/manual Mode B); klik simpul untuk detail</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('web.devices') }}">
+      <svg class="icon"><use href="#icon-devices"></use></svg>
+      Kelola Perangkat
+    </a>
+  </header>
+  <div class="panel-body">
+    <div id="network-topology-body">
+      <div class="topology-stage">
+        <div class="loading-block"><span class="skeleton skeleton-text">Memuat topologi jaringan&hellip;</span></div>
+      </div>
+    </div>
+    <div class="topology-legend" id="network-legend" hidden>
+      <span class="legend-item"><span class="legend-dot legend-gateway"></span>Gateway</span>
+      <span class="legend-item"><span class="legend-dot legend-self"></span>Perangkat ini</span>
+      <span class="legend-item"><span class="legend-dot legend-device"></span>Perangkat lain</span>
+      <span class="legend-sep" aria-hidden="true"></span>
+      <span class="legend-item"><span class="legend-dot legend-online"></span>Online</span>
+      <span class="legend-item"><span class="legend-dot legend-offline"></span>Offline</span>
+      <span class="legend-item"><span class="legend-dot legend-unknown"></span>Tidak diketahui</span>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/topology.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/network.js') }}" defer></script>
+{% endblock %}

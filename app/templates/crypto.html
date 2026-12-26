@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Crypto Lab &amp; PCAP — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Simulasi Edukatif (Data Dummy/Sintetis)</p>
+    <h1>Crypto Lab &amp; Analisis PCAP Offline</h1>
+    <p class="page-lead">Belajar enkripsi, hashing, tanda tangan digital, dan analisis PCAP contoh secara aman. Semua data dummy/sintetis; tidak ada capture langsung atau akses jaringan eksternal.</p>
+  </div>
+  <div class="page-actions">
+    <span class="badge badge-warning">Mode C — Simulasi Terisolasi</span>
+  </div>
+</div>
+
+<div id="crypto-locked" class="locked-inline" hidden>
+  <svg class="icon"><use href="#icon-lock"></use></svg>
+  <div>
+    <strong>Crypto Lab memerlukan Mode C</strong>
+    <p class="text-small text-muted" id="crypto-locked-message">Beralih ke Mode C untuk membuka lab kriptografi dan analisis PCAP offline.</p>
+    <button type="button" class="btn btn-primary btn-sm" data-open-mode-dialog data-preselect-mode="C">Beralih ke Mode C</button>
+  </div>
+</div>
+
+<div id="crypto-content" hidden>
+  <section class="panel">
+    <header class="panel-header"><div><h2 class="panel-title">1. Lab Enkripsi (Dummy)</h2><p class="panel-subtitle">Plaintext → Ciphertext → Dekripsi kembali</p></div><span class="badge badge-info">Fernet/AES</span></header>
+    <div class="panel-body">
+      <form id="enc-form" class="stack-form" novalidate>
+        <div class="form-field">
+          <label for="enc-plaintext">Teks dummy (plaintext)</label>
+          <input id="enc-plaintext" type="text" maxlength="200" value="Halo WiFi Guardian (contoh dummy)">
+          <p class="field-hint">Gunakan data dummy. Jangan masukkan password/data pribadi.</p>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Enkripsi &amp; Dekripsi</button></div>
+      </form>
+      <div class="detail-list" style="margin-top:10px;">
+        <div><span class="detail-label">Algoritma</span><span class="detail-value" id="enc-algo">—</span></div>
+        <div><span class="detail-label">Plaintext</span><span class="detail-value" id="enc-plain">—</span></div>
+        <div><span class="detail-label">Kunci (demo)</span><span class="detail-value" id="enc-key">—</span></div>
+        <div><span class="detail-label">Ciphertext</span><span class="detail-value" id="enc-cipher" style="word-break:break-all;">—</span></div>
+        <div><span class="detail-label">Hasil dekripsi</span><span class="detail-value" id="enc-dec">—</span></div>
+      </div>
+      <div id="enc-notes" class="event-mini-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-header"><div><h2 class="panel-title">2. Lab Hashing (SHA-256)</h2><p class="panel-subtitle">Perubahan kecil menghasilkan hash sangat berbeda</p></div><span class="badge badge-info">SHA-256</span></header>
+    <div class="panel-body">
+      <form id="hash-form" class="stack-form" novalidate>
+        <div class="form-field">
+          <label for="hash-text">Teks dummy</label>
+          <input id="hash-text" type="text" maxlength="200" value="password-contoh-dummy">
+          <p class="field-hint">Contoh edukasi saja. Jangan masukkan password asli.</p>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Hitung Hash</button></div>
+      </form>
+      <div class="detail-list" style="margin-top:10px;">
+        <div><span class="detail-label">Input</span><span class="detail-value" id="hash-input">—</span></div>
+        <div><span class="detail-label">SHA-256</span><span class="detail-value" id="hash-out" style="word-break:break-all;">—</span></div>
+        <div><span class="detail-label">Input diubah 1 karakter</span><span class="detail-value" id="hash-alt-input">—</span></div>
+        <div><span class="detail-label">SHA-256 (berubah)</span><span class="detail-value" id="hash-alt-out" style="word-break:break-all;">—</span></div>
+      </div>
+      <div id="hash-notes" class="event-mini-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-header"><div><h2 class="panel-title">3. Lab Tanda Tangan Digital</h2><p class="panel-subtitle">Tanda tangan dengan private key, verifikasi dengan public key</p></div><span class="badge badge-info">RSA-PSS</span></header>
+    <div class="panel-body">
+      <form id="sig-form" class="stack-form" novalidate>
+        <div class="form-field">
+          <label for="sig-message">Pesan dummy</label>
+          <input id="sig-message" type="text" maxlength="200" value="Laporan demo: jaringan aman (dummy)">
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">Buat &amp; Verifikasi Tanda Tangan</button></div>
+      </form>
+      <div class="detail-list" style="margin-top:10px;">
+        <div><span class="detail-label">Algoritma</span><span class="detail-value" id="sig-algo">—</span></div>
+        <div><span class="detail-label">Pesan</span><span class="detail-value" id="sig-msg">—</span></div>
+        <div><span class="detail-label">Tanda tangan (ringkas)</span><span class="detail-value" id="sig-sig" style="word-break:break-all;">—</span></div>
+        <div><span class="detail-label">Verifikasi (asli)</span><span class="detail-value" id="sig-valid">—</span></div>
+        <div><span class="detail-label">Verifikasi (pesan diubah)</span><span class="detail-value" id="sig-tampered">—</span></div>
+      </div>
+      <pre class="detail-pre" id="sig-pubkey" style="margin-top:10px;">Public key akan tampil di sini…</pre>
+      <div id="sig-notes" class="event-mini-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-header"><div><h2 class="panel-title">4. Analisis PCAP Offline</h2><p class="panel-subtitle">Hanya file contoh dari folder <code>samples/</code>. Tidak ada capture langsung.</p></div><span class="badge badge-warning">Offline</span></header>
+    <div class="panel-body">
+      <div class="alert alert-info alert-compact">
+        <svg class="icon"><use href="#icon-info"></use></svg>
+        <p>Analyzer membaca metadata paket secara offline. Isi payload/pesan pribadi tidak ditampilkan.</p>
+      </div>
+      <div class="form-actions" style="margin-bottom:10px;">
+        <select id="pcap-select" class="input" style="max-width:320px;"></select>
+        <button type="button" class="btn btn-primary" id="pcap-analyze-btn">Analisis File</button>
+        <button type="button" class="btn btn-ghost" id="pcap-refresh-btn">Muat Daftar File</button>
+      </div>
+      <div class="detail-list">
+        <div><span class="detail-label">File</span><span class="detail-value" id="pcap-file">—</span></div>
+        <div><span class="detail-label">Total paket</span><span class="detail-value" id="pcap-total">—</span></div>
+        <div><span class="detail-label">Total byte</span><span class="detail-value" id="pcap-bytes">—</span></div>
+        <div><span class="detail-label">Protokol</span><span class="detail-value" id="pcap-protos">—</span></div>
+        <div><span class="detail-label">IP sumber teratas</span><span class="detail-value" id="pcap-src">—</span></div>
+        <div><span class="detail-label">IP tujuan teratas</span><span class="detail-value" id="pcap-dst">—</span></div>
+      </div>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="data-table data-table-compact">
+          <thead><tr><th>#</th><th>Protokol</th><th>Sumber</th><th>Tujuan</th><th>Panjang</th><th>Info (metadata)</th></tr></thead>
+          <tbody id="pcap-table-body"><tr><td colspan="6" class="table-empty">Pilih file lalu klik Analisis.</td></tr></tbody>
+        </table>
+      </div>
+      <div id="pcap-notes" class="event-mini-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-header"><div><h2 class="panel-title">Catatan Belajar</h2><p class="panel-subtitle">Istilah penting untuk pemula</p></div></header>
+    <div class="panel-body">
+      <div class="event-mini-list">
+        <div class="event-mini-row"><div class="event-mini-main"><div class="event-mini-title">Enkripsi</div><div class="event-mini-message">Mengubah data agar hanya pihak berkunci yang bisa membaca. Contoh: HTTPS melindungi data login saat transit.</div></div></div>
+        <div class="event-mini-row"><div class="event-mini-main"><div class="event-mini-title">Hashing</div><div class="event-mini-message">Sidik jari satu arah dari data. Contoh: sistem menyimpan hash password, bukan password asli.</div></div></div>
+        <div class="event-mini-row"><div class="event-mini-main"><div class="event-mini-title">Tanda Tangan Digital</div><div class="event-mini-message">Membuktikan pesan berasal dari pemilik kunci privat dan belum diubah. Contoh: update software ditandatangani.</div></div></div>
+        <div class="event-mini-row"><div class="event-mini-main"><div class="event-mini-title">PCAP Offline</div><div class="event-mini-message">File rekaman paket contoh untuk dianalisis di lokal. Berguna untuk belajar protokol tanpa menyadap jaringan nyata.</div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/crypto.js') }}" defer></script>
+{% endblock %}

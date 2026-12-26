@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Perangkat — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Jaringan</p>
+    <h1>Inventaris Perangkat</h1>
+    <p class="page-lead">Kelola daftar perangkat pada jaringan rumah Anda. Inventaris ini hanya dapat diakses pada Mode B (Pertahanan Jaringan Rumah).</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" id="device-add-btn" hidden>
+      <svg class="icon"><use href="#icon-plus"></use></svg>
+      Tambah Perangkat
+    </button>
+  </div>
+</div>
+
+<section class="locked-panel" id="devices-locked" hidden>
+  <div class="locked-icon"><svg class="icon"><use href="#icon-lock"></use></svg></div>
+  <p class="eyebrow">Akses Terkunci</p>
+  <h2>Inventaris perangkat memerlukan Mode B</h2>
+  <p class="text-muted" id="devices-locked-message">Mode aktif saat ini tidak mengizinkan inspeksi jaringan nyata. Beralihlah ke Mode B dan konfirmasi frasa <code>SAYA MENGERTI</code> untuk mengelola perangkat pada jaringan rumah Anda sendiri.</p>
+  <button type="button" class="btn btn-primary" data-open-mode-dialog data-preselect-mode="B">
+    <svg class="icon"><use href="#icon-shield"></use></svg>
+    Beralih ke Mode B
+  </button>
+  <p class="text-small text-muted">Halaman ini tidak memindai jaringan secara otomatis. Perangkat ditambahkan secara manual atau dari fitur yang tersedia pada tahap berikutnya.</p>
+</section>
+
+<div id="devices-content" hidden>
+  <section class="stats-grid stats-grid-compact" aria-label="Ringkasan perangkat">
+    <article class="stat-card stat-cyan stat-card-sm">
+      <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-devices"></use></svg></span><span class="stat-label">Total Perangkat</span></div>
+      <p class="stat-value" id="device-stat-total">0</p>
+      <p class="stat-sub">Terdaftar di inventaris</p>
+    </article>
+    <article class="stat-card stat-emerald stat-card-sm">
+      <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-wifi"></use></svg></span><span class="stat-label">Online</span></div>
+      <p class="stat-value" id="device-stat-online">0</p>
+      <p class="stat-sub">Berstatus aktif</p>
+    </article>
+    <article class="stat-card stat-amber stat-card-sm">
+      <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-activity"></use></svg></span><span class="stat-label">Offline</span></div>
+      <p class="stat-value" id="device-stat-offline">0</p>
+      <p class="stat-sub">Tercatat tidak aktif</p>
+    </article>
+    <article class="stat-card stat-violet stat-card-sm">
+      <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-network"></use></svg></span><span class="stat-label">Ditandai Gateway</span></div>
+      <p class="stat-value" id="device-stat-gateway">0</p>
+      <p class="stat-sub">Router/gateway utama</p>
+    </article>
+  </section>
+
+  <section class="panel" aria-labelledby="devices-table-title">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title" id="devices-table-title">Daftar Perangkat</h2>
+        <p class="panel-subtitle">Data diambil langsung dari tabel <code>devices</code> melalui API lokal</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="devices-refresh-btn">
+        <svg class="icon"><use href="#icon-refresh"></use></svg>
+        Muat Ulang
+      </button>
+    </header>
+
+    <div class="filters" role="search" aria-label="Filter perangkat">
+      <div class="filter-field">
+        <label for="device-filter-status">Status</label>
+        <select id="device-filter-status">
+          <option value="">Semua status</option>
+          <option value="online">Online</option>
+          <option value="offline">Offline</option>
+          <option value="unknown">Tidak diketahui</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="device-filter-type">Jenis Perangkat</label>
+        <select id="device-filter-type">
+          <option value="">Semua jenis</option>
+          <option value="unknown">Tidak diketahui</option>
+          <option value="router">Router</option>
+          <option value="computer">Komputer</option>
+          <option value="laptop">Laptop</option>
+          <option value="phone">Ponsel</option>
+          <option value="tablet">Tablet</option>
+          <option value="printer">Printer</option>
+          <option value="tv">TV</option>
+          <option value="iot">Perangkat IoT</option>
+          <option value="server">Server</option>
+          <option value="guest">Tamu</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="device-filter-reset">Reset Filter</button>
+    </div>
+
+    <div class="table-wrap" id="devices-table-wrap">
+      <table class="data-table" aria-describedby="devices-table-title">
+        <thead>
+          <tr>
+            <th scope="col">Perangkat</th>
+            <th scope="col">Alamat</th>
+            <th scope="col">Jenis</th>
+            <th scope="col">Status</th>
+            <th scope="col">Sumber</th>
+            <th scope="col">Izin</th>
+            <th scope="col">Terakhir Terlihat</th>
+            <th scope="col" class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="devices-table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="devices-empty" hidden>
+      <div class="empty-icon"><svg class="icon"><use href="#icon-devices"></use></svg></div>
+      <h3>Belum ada perangkat</h3>
+      <p id="devices-empty-text">Tambahkan perangkat pertama pada jaringan rumah Anda untuk mulai membangun inventaris.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="devices-empty-add">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        Tambah Perangkat
+      </button>
+    </div>
+
+    <footer class="pagination" id="devices-pagination" hidden>
+      <span class="pagination-info" id="devices-page-info">Menampilkan 0 perangkat</span>
+      <div class="pagination-controls">
+        <button type="button" class="btn btn-ghost btn-sm" id="devices-prev">
+          <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+          Sebelumnya
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="devices-next">
+          Berikutnya
+          <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<dialog class="dialog dialog-lg" id="device-dialog" aria-labelledby="device-form-title">
+  <form class="dialog-card" id="device-form" novalidate>
+    <header class="dialog-header">
+      <div>
+        <p class="eyebrow">Inventaris</p>
+        <h2 id="device-form-title">Tambah Perangkat</h2>
+        <p class="dialog-subtitle">Minimal satu dari MAC atau IP wajib diisi. MAC dan IP tidak dapat diubah setelah perangkat tersimpan.</p>
+      </div>
+      <button type="button" class="icon-btn" data-device-close aria-label="Tutup formulir">
+        <svg class="icon"><use href="#icon-x"></use></svg>
+      </button>
+    </header>
+    <div class="dialog-body">
+      <div class="alert alert-danger" id="device-form-error" role="alert" hidden></div>
+      <input type="hidden" id="device-id" value="">
+
+      <div class="form-section">
+        <h3 class="form-section-title">Identitas Jaringan</h3>
+        <div class="form-grid">
+          <div class="form-field" data-field-wrap="mac">
+            <label for="device-mac">Alamat MAC</label>
+            <input id="device-mac" name="mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false" maxlength="64">
+            <p class="field-hint">Format heksadesimal, pemisah titik dua atau tanda hubung.</p>
+            <p class="field-error" data-error-for="mac" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="ip">
+            <label for="device-ip">Alamat IP</label>
+            <input id="device-ip" name="ip" type="text" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" maxlength="64">
+            <p class="field-hint">Contoh alamat privat: 192.168.1.10 atau 10.0.2.15.</p>
+            <p class="field-error" data-error-for="ip" role="alert"></p>
+          </div>
+        </div>
+        <p class="field-hint" id="device-identity-note" hidden>MAC dan IP adalah identitas perangkat dan tidak dapat diubah lewat pembaruan.</p>
+      </div>
+
+      <div class="form-section">
+        <h3 class="form-section-title">Deskripsi Perangkat</h3>
+        <div class="form-grid">
+          <div class="form-field" data-field-wrap="label">
+            <label for="device-label">Label</label>
+            <input id="device-label" name="label" type="text" placeholder="Laptop Ruang Kerja" maxlength="80" autocomplete="off">
+            <p class="field-error" data-error-for="label" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="hostname">
+            <label for="device-hostname">Hostname</label>
+            <input id="device-hostname" name="hostname" type="text" placeholder="laptop-kerja" maxlength="253" autocomplete="off" spellcheck="false">
+            <p class="field-error" data-error-for="hostname" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="vendor">
+            <label for="device-vendor">Vendor</label>
+            <input id="device-vendor" name="vendor" type="text" placeholder="Contoh: Lenovo" maxlength="100" autocomplete="off">
+            <p class="field-error" data-error-for="vendor" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="device_type">
+            <label for="device-type">Jenis Perangkat</label>
+            <select id="device-type" name="device_type">
+              <option value="unknown">Tidak diketahui</option>
+              <option value="router">Router</option>
+              <option value="computer">Komputer</option>
+              <option value="laptop">Laptop</option>
+              <option value="phone">Ponsel</option>
+              <option value="tablet">Tablet</option>
+              <option value="printer">Printer</option>
+              <option value="tv">TV</option>
+              <option value="iot">Perangkat IoT</option>
+              <option value="server">Server</option>
+              <option value="guest">Tamu</option>
+            </select>
+            <p class="field-error" data-error-for="device_type" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="source" id="device-source-field">
+            <label for="device-source">Sumber Data</label>
+            <select id="device-source" name="source">
+              <option value="manual">Manual</option>
+              <option value="passive">Pasif</option>
+              <option value="active">Aktif</option>
+            </select>
+            <p class="field-error" data-error-for="source" role="alert"></p>
+          </div>
+          <div class="form-field" data-field-wrap="status">
+            <label for="device-status">Status</label>
+            <select id="device-status" name="status">
+              <option value="online">Online</option>
+              <option value="offline">Offline</option>
+              <option value="unknown">Tidak diketahui</option>
+            </select>
+            <p class="field-error" data-error-for="status" role="alert"></p>
+          </div>
+          <div class="form-field full" data-field-wrap="notes">
+            <label for="device-notes">Catatan</label>
+            <textarea id="device-notes" name="notes" rows="3" maxlength="500" placeholder="Catatan tambahan tentang perangkat ini (opsional)"></textarea>
+            <p class="field-error" data-error-for="notes" role="alert"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="form-section-title">Peran &amp; Izin</h3>
+        <div class="checkbox-grid">
+          <label class="checkbox-field" for="device-is-gateway">
+            <input id="device-is-gateway" name="is_gateway" type="checkbox">
+            <span><strong>Gateway jaringan</strong><small>Router utama yang menghubungkan jaringan rumah.</small></span>
+          </label>
+          <label class="checkbox-field" for="device-is-self">
+            <input id="device-is-self" name="is_self" type="checkbox">
+            <span><strong>Perangkat ini</strong><small>Komputer yang sedang Anda gunakan.</small></span>
+          </label>
+          <label class="checkbox-field" for="device-is-authorized">
+            <input id="device-is-authorized" name="is_authorized" type="checkbox" checked>
+            <span><strong>Perangkat terotorisasi</strong><small>Dikenal dan diizinkan berada di jaringan rumah.</small></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" class="btn btn-ghost" data-device-close>Batal</button>
+      <button type="submit" class="btn btn-primary" id="device-submit">Simpan Perangkat</button>
+    </footer>
+  </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/topology.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/devices.js') }}" defer></script>
+{% endblock %}

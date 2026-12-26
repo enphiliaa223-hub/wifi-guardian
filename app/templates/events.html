@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Peristiwa Keamanan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Keamanan</p>
+    <h1>Peristiwa Keamanan</h1>
+    <p class="page-lead">Riwayat peristiwa dicatat otomatis oleh backend saat mode, cakupan jaringan, perangkat, atau laporan berubah.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-ghost" id="events-refresh-btn">
+      <svg class="icon"><use href="#icon-refresh"></use></svg>
+      Muat Ulang
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <svg class="icon"><use href="#icon-info"></use></svg>
+  <p>Peristiwa tidak dapat dibuat lewat API publik. Halaman ini hanya membaca riwayat dan menandai peristiwa sebagai telah diketahui.</p>
+</div>
+
+<section class="stats-grid stats-grid-compact" aria-label="Ringkasan peristiwa">
+  <article class="stat-card stat-cyan stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-bell"></use></svg></span><span class="stat-label">Total Peristiwa</span></div>
+    <p class="stat-value" id="event-stat-total">0</p>
+    <p class="stat-sub">Seluruh riwayat lokal</p>
+  </article>
+  <article class="stat-card stat-amber stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-clock"></use></svg></span><span class="stat-label">Belum Diketahui</span></div>
+    <p class="stat-value" id="event-stat-unack">0</p>
+    <p class="stat-sub">Menunggu ditinjau</p>
+  </article>
+  <article class="stat-card stat-violet stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-alert"></use></svg></span><span class="stat-label">Peringatan</span></div>
+    <p class="stat-value" id="event-stat-warning">0</p>
+    <p class="stat-sub">Tingkat keparahan warning</p>
+  </article>
+  <article class="stat-card stat-rose stat-card-sm">
+    <div class="stat-card-top"><span class="stat-icon"><svg class="icon"><use href="#icon-alert"></use></svg></span><span class="stat-label">Kritis</span></div>
+    <p class="stat-value" id="event-stat-critical">0</p>
+    <p class="stat-sub">Tingkat keparahan critical</p>
+  </article>
+</section>
+
+<section class="panel" aria-labelledby="events-list-title">
+  <header class="panel-header">
+    <div>
+      <h2 class="panel-title" id="events-list-title">Riwayat Peristiwa</h2>
+      <p class="panel-subtitle">Urutan terbaru lebih dahulu &middot; <span id="events-total-label">memuat&hellip;</span></p>
+    </div>
+  </header>
+
+  <div class="filters" role="search" aria-label="Filter peristiwa">
+    <div class="filter-field">
+      <label for="event-filter-type">Jenis Peristiwa</label>
+      <select id="event-filter-type">
+        <option value="">Semua jenis</option>
+        <option value="mode_changed">Perubahan mode</option>
+        <option value="network_scope_authorized">Otorisasi subnet</option>
+        <option value="network_scope_revoked">Pencabutan subnet</option>
+        <option value="device_appeared">Perangkat muncul</option>
+        <option value="device_disappeared">Perangkat terputus</option>
+        <option value="device_updated">Perangkat diperbarui</option>
+        <option value="device_removed">Perangkat dihapus</option>
+        <option value="interface_changed">Antarmuka berubah</option>
+        <option value="gateway_changed">Gateway berubah</option>
+        <option value="dns_changed">DNS berubah</option>
+        <option value="connection_lost">Koneksi terputus</option>
+        <option value="connection_restored">Koneksi pulih</option>
+        <option value="security_warning">Peringatan keamanan</option>
+        <option value="report_generated">Laporan dibuat</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="event-filter-severity">Tingkat Keparahan</label>
+      <select id="event-filter-severity">
+        <option value="">Semua tingkat</option>
+        <option value="info">Info</option>
+        <option value="warning">Peringatan</option>
+        <option value="critical">Kritis</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="event-filter-ack">Status Tinjauan</label>
+      <select id="event-filter-ack">
+        <option value="">Semua status</option>
+        <option value="false">Belum diketahui</option>
+        <option value="true">Sudah diketahui</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="event-filter-reset">Reset Filter</button>
+  </div>
+
+  <div id="events-list" class="event-list" aria-live="polite">
+    <div class="loading-block"><span class="skeleton skeleton-text">Memuat riwayat peristiwa&hellip;</span></div>
+  </div>
+
+  <div class="empty-state" id="events-empty" hidden>
+    <div class="empty-icon"><svg class="icon"><use href="#icon-bell"></use></svg></div>
+    <h3>Belum ada peristiwa</h3>
+    <p id="events-empty-text">Belum ada peristiwa yang cocok dengan filter yang dipilih.</p>
+    <button type="button" class="btn btn-ghost btn-sm" id="events-empty-reset">Tampilkan semua peristiwa</button>
+  </div>
+
+  <footer class="pagination" id="events-pagination" hidden>
+    <span class="pagination-info" id="events-page-info">Menampilkan 0 peristiwa</span>
+    <div class="pagination-controls">
+      <button type="button" class="btn btn-ghost btn-sm" id="events-prev">
+        <svg class="icon"><use href="#icon-chevron-left"></use></svg>
+        Sebelumnya
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="events-next">
+        Berikutnya
+        <svg class="icon"><use href="#icon-chevron-right"></use></svg>
+      </button>
+    </div>
+  </footer>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/events.js') }}" defer></script>
+{% endblock %}
